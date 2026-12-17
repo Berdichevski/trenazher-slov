@@ -1,31 +1,31 @@
 # RenMember
 
-RenMember is a Russian-language web app for learning vocabulary and phrases. Create a lesson, import your words, and practice them in both translation directions. Each review updates when the card should move forward in the practice queue.
+Веб-приложение для запоминания слов и фраз. Собирайте словарь по темам, тренируйте перевод в обе стороны и возвращайтесь к карточкам, которые пора повторить.
 
-[Live demo](https://renmember.chat-renata.chatgpt.site/)
+[Открыть демо RenMember](https://renmember.chat-renata.chatgpt.site/)
 
-## What you can do
+## Возможности
 
-- **Build your own lessons.** Add cards individually, paste a list, or import a file. Edit terms and examples inline. A card can have several meanings.
-- **Switch between eight practice modes.** Use flashcards, written translation, multiple choice, dictation, matching, sprint, true/false, or a mix of exercises. Pick individual cards when you want to focus on part of a lesson.
-- **Review mistakes.** See the accepted answers after a session. For written translation, any saved meaning counts as correct. Reverse translation prompts use one meaning at a time.
-- **Track your progress.** Review history, a daily goal, and scheduled repetition help you see what to practice next. Cards remain available before their scheduled review.
-- **Learn from the community.** Copy a shared lesson into your account and keep your own progress. RenMember uses its own email and password sign-in. Lessons and card content can appear in the shared library, so use sample vocabulary in the public demo.
+- **Уроки и карточки.** Добавляйте слова вручную, вставляйте список или загружайте файл. Слова, значения и примеры можно редактировать прямо в уроке.
+- **Восемь режимов тренировки.** Карточки, письменный ответ, выбор ответа, аудирование, сопоставление, спринт, «Верно / неверно» и «Умный микс». Можно тренировать весь урок или только выбранные слова.
+- **Несколько значений у слова.** Карточка показывает все значения. При письменном переводе слова засчитывается любое сохранённое значение. В обратном направлении приложение выбирает одно значение для вопроса.
+- **Повторение и разбор ошибок.** После занятия можно посмотреть ошибки. Дата следующего повторения влияет на порядок карточек в тренировке, при этом карточки доступны и раньше.
+- **Общая библиотека.** Понравившийся урок можно скопировать в свой аккаунт и проходить со своим прогрессом. Для входа используются электронная почта и пароль. Уроки могут быть видны другим пользователям, поэтому для демо лучше использовать учебные примеры.
 
-## Try it
+## Как попробовать
 
-The demo creates a sample lesson when you register. To make your own, open **Уроки**, create a lesson, and paste these lines under **Добавить**:
+После регистрации в аккаунте появится урок с примерами. Чтобы добавить свой набор, откройте «Уроки», создайте урок и вставьте в окно добавления карточек такой список.
 
 ```text
 to get - получать / становиться / добираться
 at your own pace - в своём темпе
 ```
 
-Use a spaced hyphen between the word and its meanings. Use `/` between alternative meanings. Open **Тренировка** to choose a mode and translation direction.
+Слово и перевод разделяются дефисом с пробелами, а разные значения — символом `/`. Затем откройте «Тренировка» и выберите режим и направление перевода.
 
-## Run locally
+## Локальный запуск
 
-Prerequisites are Node.js 22.13 or later and pnpm 11. The following commands build the Cloudflare Worker and initialize a local D1 database. Run them from the repository root.
+Понадобятся Node.js 22.13 или новее и pnpm 11. Выполните команды из корня репозитория.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,17 +34,20 @@ pnpm exec wrangler d1 execute DB --local --config dist/server/wrangler.json --fi
 pnpm start
 ```
 
-Open [localhost:8787](http://localhost:8787/) and register a local account. Apply the SQL file once per fresh local database. The commands use Wrangler's local D1 emulator with an isolated database. Dictation uses the browser's speech synthesis engine, and the available English voices vary by device.
+Откройте [localhost:8787](http://localhost:8787/) и зарегистрируйте локальный аккаунт. SQL-файл нужно применить один раз для каждой новой локальной базы. Wrangler запускает её в эмуляторе D1. Для аудирования приложение использует синтез речи браузера. Набор английских голосов зависит от устройства.
 
-Run `pnpm exec tsc --noEmit` to check TypeScript and `pnpm lint` to run the linter.
+Для проверки типов выполните `pnpm exec tsc --noEmit`, для запуска линтера — `pnpm lint`.
 
-## How it works
+## Архитектура
 
-| Area | Implementation |
+| Часть приложения | Технологии и назначение |
 | --- | --- |
-| Interface | React and TypeScript with Tailwind CSS and shadcn/ui components |
-| Application | Vinext with App Router pages and API routes, running on Cloudflare Workers |
-| Storage | Cloudflare D1 for accounts, lessons, cards, and review history. Drizzle defines the schema and migrations. |
-| Practice | The client builds each session from the chosen cards. The server records reviews and calculates the next review date. |
+| Интерфейс | React, TypeScript, Tailwind CSS и компоненты shadcn/ui |
+| Сервер | Vinext с App Router и API-маршрутами, Cloudflare Workers |
+| База данных | Cloudflare D1 хранит аккаунты, уроки, карточки и историю ответов. Схема и миграции описаны с помощью Drizzle. |
+| Тренировки | Клиент формирует занятие из выбранных карточек. Сервер сохраняет результаты и рассчитывает даты следующих повторений. |
 
-`app/renmember-app.tsx` contains the lesson editor and practice flows. `app/api/data/route.ts` handles lessons and review history. `app/api/auth/route.ts` and `lib/auth.ts` handle accounts and sessions. The schema and migration live in `db/` and `drizzle/`.
+- [`app/renmember-app.tsx`](app/renmember-app.tsx) — редактор уроков и режимы тренировки.
+- [`app/api/data/route.ts`](app/api/data/route.ts) — уроки, карточки и история повторений.
+- [`app/api/auth/route.ts`](app/api/auth/route.ts) и [`lib/auth.ts`](lib/auth.ts) — регистрация, вход и сессии.
+- [`db/`](db/) и [`drizzle/`](drizzle/) — схема базы и миграции.
